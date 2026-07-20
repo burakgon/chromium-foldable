@@ -45,4 +45,20 @@ if "$TEST_ROOT/scripts/create-patch.sh" '!!!' >/dev/null 2>&1; then
     exit 1
 fi
 
+git -C "$TEST_ROOT/chromium/src" checkout -q -- fixture.txt
+printf 'staged\n' > "$TEST_ROOT/chromium/src/fixture.txt"
+git -C "$TEST_ROOT/chromium/src" add fixture.txt
+printf 'staged\nunstaged\n' > "$TEST_ROOT/chromium/src/fixture.txt"
+
+"$TEST_ROOT/scripts/create-patch.sh" "Mixed State" "Include staged and unstaged changes" >/dev/null
+mixed_patch="$TEST_ROOT/patches/0005-mixed-state.patch"
+
+git -C "$TEST_ROOT/chromium/src" reset -q --hard HEAD
+git -C "$TEST_ROOT/chromium/src" apply --check "$mixed_patch"
+git -C "$TEST_ROOT/chromium/src" apply "$mixed_patch"
+if [ "$(cat "$TEST_ROOT/chromium/src/fixture.txt")" != $'staged\nunstaged' ]; then
+    echo "Patch did not preserve the final staged and unstaged file state" >&2
+    exit 1
+fi
+
 echo "Patch creation tests passed."

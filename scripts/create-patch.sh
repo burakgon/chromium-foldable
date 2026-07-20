@@ -73,8 +73,7 @@ echo "Output: $PATCH_FILE"
 # Show what will be included
 echo ""
 echo "Changes to include:"
-git diff --stat
-git diff --cached --stat
+git diff HEAD --stat
 
 # Create the patch
 {
@@ -83,8 +82,10 @@ git diff --cached --stat
     echo "$DESCRIPTION"
     echo ""
     echo "---"
-    git diff
-    git diff --cached
+    # One HEAD-to-working-tree diff preserves the final state when a file has
+    # both staged and unstaged changes. Concatenating the two intermediate
+    # diffs produces a patch that cannot be applied to a clean checkout.
+    git diff --binary HEAD
 } > "$PATCH_FILE"
 
 echo ""
