@@ -117,9 +117,10 @@ For **extensions menu customization**:
 ```
 
 This will:
-1. Backup existing patches
-2. Fetch new Chromium version
-3. Attempt to apply patches (may need rebasing)
+1. Refuse to proceed if `chromium/src` contains uncommitted work
+2. Backup existing patches
+3. Fetch the new Chromium version
+4. Attempt to apply patches (may need rebasing)
 
 ## Build Configuration
 

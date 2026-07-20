@@ -40,16 +40,18 @@ if [ ! -d "$CHROMIUM_SRC" ]; then
     exit 0
 fi
 
+# Never discard work that has not been captured as a patch. The previous
+# checkout/clean sequence silently deleted tracked and untracked source edits.
+if [ -n "$(git -C "$CHROMIUM_SRC" status --porcelain --untracked-files=normal)" ]; then
+    echo "Error: Chromium source has uncommitted changes."
+    echo "Create a patch or clean the checkout before updating: $CHROMIUM_SRC"
+    exit 1
+fi
+
 # Backup current patches directory
 BACKUP_DIR="$REPO_ROOT/patches.backup.$(date +%Y%m%d%H%M%S)"
 echo "Backing up patches to $BACKUP_DIR"
 cp -r "$PATCHES_DIR" "$BACKUP_DIR"
-
-# Reset any local changes in Chromium source
-cd "$CHROMIUM_SRC"
-echo "Resetting Chromium source..."
-git checkout .
-git clean -fd
 
 # Update to new version
 echo "$NEW_VERSION" > "$VERSION_FILE"

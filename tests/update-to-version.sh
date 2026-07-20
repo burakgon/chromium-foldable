@@ -62,4 +62,24 @@ if [ ! -d "$failure_fixture/patches.backup."* ]; then
     exit 1
 fi
 
+dirty_fixture="$(make_fixture dirty 0)"
+printf 'unsaved source edit\n' > "$dirty_fixture/chromium/src/source.txt"
+printf 'untracked work\n' > "$dirty_fixture/chromium/src/new-source.txt"
+if "$dirty_fixture/scripts/update-to-version.sh" 2.0.0 >/dev/null 2>&1; then
+    echo "Expected an update with source changes to be rejected" >&2
+    exit 1
+fi
+if [ "$(cat "$dirty_fixture/chromium/src/source.txt")" != "unsaved source edit" ]; then
+    echo "Tracked source changes were modified by the rejected update" >&2
+    exit 1
+fi
+if [ "$(cat "$dirty_fixture/chromium/src/new-source.txt")" != "untracked work" ]; then
+    echo "Untracked source work was modified by the rejected update" >&2
+    exit 1
+fi
+if [ "$(cat "$dirty_fixture/VERSION")" != "1.0.0" ]; then
+    echo "Rejected update changed the recorded version" >&2
+    exit 1
+fi
+
 echo "Version update tests passed."
