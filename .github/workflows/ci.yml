@@ -20,3 +20,5 @@ jobs:
         run: bash tests/apply-patches.sh
       - name: Test patch creation numbering
         run: bash tests/create-patch.sh
+      - name: Test update failure propagation
+        run: bash tests/update-to-version.sh
