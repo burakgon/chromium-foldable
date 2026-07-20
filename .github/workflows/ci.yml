@@ -18,3 +18,5 @@ jobs:
         run: bash -n scripts/*.sh tests/*.sh
       - name: Test patch application failures
         run: bash tests/apply-patches.sh
+      - name: Test patch creation numbering
+        run: bash tests/create-patch.sh

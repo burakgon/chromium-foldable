@@ -38,13 +38,32 @@ if git diff --quiet && git diff --cached --quiet; then
     exit 1
 fi
 
-# Get next patch number
-EXISTING_PATCHES=$(ls -1 "$PATCHES_DIR"/*.patch 2>/dev/null | wc -l)
-PATCH_NUM=$(printf "%04d" $((EXISTING_PATCHES + 1)))
+# Get the next number after the highest numbered patch. Counting files can
+# collide with an existing patch when the sequence contains a gap.
+LAST_PATCH_NUM=0
+for existing_patch in "$PATCHES_DIR"/*.patch; do
+    [ -e "$existing_patch" ] || continue
+    existing_name="$(basename "$existing_patch")"
+    if [[ "$existing_name" =~ ^([0-9]+)- ]]; then
+        existing_num=$((10#${BASH_REMATCH[1]}))
+        if [ "$existing_num" -gt "$LAST_PATCH_NUM" ]; then
+            LAST_PATCH_NUM="$existing_num"
+        fi
+    fi
+done
+PATCH_NUM=$(printf "%04d" $((LAST_PATCH_NUM + 1)))
 
 # Sanitize patch name
 SAFE_NAME=$(echo "$PATCH_NAME" | tr ' ' '-' | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]//g')
+if [[ ! "$SAFE_NAME" =~ [a-z0-9] ]]; then
+    echo "Error: Patch name must contain at least one letter or number"
+    exit 1
+fi
 PATCH_FILE="$PATCHES_DIR/${PATCH_NUM}-${SAFE_NAME}.patch"
+if [ -e "$PATCH_FILE" ]; then
+    echo "Error: Refusing to overwrite existing patch: $PATCH_FILE"
+    exit 1
+fi
 
 echo "=== Creating patch ==="
 echo "Name: $SAFE_NAME"
