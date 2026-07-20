@@ -59,6 +59,7 @@ cd "$REPO_ROOT"
 # Try to apply patches
 echo ""
 echo "=== Attempting to apply patches to new version ==="
+PATCHES_OK=1
 if "$SCRIPT_DIR/apply-patches.sh"; then
     echo ""
     echo "=== Update successful ==="
@@ -66,6 +67,7 @@ if "$SCRIPT_DIR/apply-patches.sh"; then
     echo ""
     echo "You can remove the backup: rm -rf $BACKUP_DIR"
 else
+    PATCHES_OK=0
     echo ""
     echo "=== Some patches failed ==="
     echo "Patch backup saved at: $BACKUP_DIR"
@@ -78,5 +80,9 @@ else
 fi
 
 echo ""
-echo "Updated to Chromium $NEW_VERSION"
+echo "Chromium source is now at $NEW_VERSION"
 echo "Commit hash: $(cat "$REPO_ROOT/CHROMIUM_COMMIT")"
+
+if [ "$PATCHES_OK" -eq 0 ]; then
+    exit 1
+fi
